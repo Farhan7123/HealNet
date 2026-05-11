@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency - HealNet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <link rel="stylesheet" href="css/app.css">
+    <script src="js/tailwind-config.js"></script>
+    <script>
+        tailwind.config = window.tailwind.config;
+    </script>
+</head>
+<body class="bg-surface min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center gap-8">
+                    <a href="index.html" class="flex items-center gap-3 group">
+                        <div class="relative flex items-center justify-center">
+                            <i class="bi bi-heart-pulse-fill text-2xl logo-heart"></i>
+                            <div class="absolute inset-0 bg-red-400 rounded-full blur-lg opacity-20"></div>
+                        </div>
+                        <span class="font-black text-2xl logo-text">HealNet</span>
+                    </a>
+                    <div class="hidden md:flex space-x-8 h-full">
+                        <a href="dashboard.html" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-600 hover:text-gray-900">Dashboard</a>
+                        <a href="tracking.html" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-600 hover:text-gray-900">Hospitals</a>
+                        <a href="doctors.html" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-600 hover:text-gray-900">Doctors</a>
+                        <a href="emergency.html" class="inline-flex items-center px-1 pt-1 border-b-2 border-primary text-sm font-semibold text-gray-900">Emergency</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button class="text-gray-500 hover:text-gray-700"><i class="bi bi-bell text-lg"></i></button>
+                    <div id="auth-links"><button class="text-gray-500 hover:text-gray-700" onclick="logout(event)"><i class="bi bi-person-circle text-xl"></i></button></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8">
+        
+        <!-- Top Section -->
+        <div class="flex flex-col lg:flex-row gap-6">
+            <!-- SOS Panel -->
+            <div class="w-full lg:w-1/3 bg-red-100 rounded-2xl p-8 flex flex-col items-center justify-center text-center">
+                <h2 class="text-3xl font-bold text-red-900 mb-2">Emergency Assistance</h2>
+                <p class="text-red-700 text-sm mb-10">Tap immediately for severe medical emergencies</p>
+                
+                <button class="w-48 h-48 bg-error hover:bg-red-700 rounded-full flex flex-col items-center justify-center text-white shadow-xl shadow-red-500/40 transition-transform active:scale-95 border-8 border-red-200">
+                    <span class="text-4xl font-black tracking-widest">SOS</span>
+                </button>
+            </div>
+
+            <!-- Quick Contacts Grid -->
+            <div class="w-full lg:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- Ambulance -->
+                <div class="bg-white border border-gray-200 rounded-2xl p-6 flex flex-col shadow-sm">
+                    <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-4">
+                        <i class="bi bi-truck text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-gray-900">Ambulance</h3>
+                    <p class="text-sm text-gray-500 mb-4">Medical transport</p>
+                    <a href="tel:108" class="mt-auto text-primary font-bold text-sm flex items-center gap-2"><i class="bi bi-telephone"></i> Call 108</a>
+                </div>
+                <!-- Police -->
+                <div class="bg-white border border-gray-200 rounded-2xl p-6 flex flex-col shadow-sm">
+                    <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mb-4">
+                        <i class="bi bi-shield-check text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-gray-900">Police</h3>
+                    <p class="text-sm text-gray-500 mb-4">Security & law</p>
+                    <a href="tel:100" class="mt-auto text-primary font-bold text-sm flex items-center gap-2"><i class="bi bi-telephone"></i> Call 100</a>
+                </div>
+                <!-- Fire -->
+                <div class="bg-white border border-gray-200 rounded-2xl p-6 flex flex-col shadow-sm">
+                    <div class="w-12 h-12 bg-red-50 text-error rounded-full flex items-center justify-center mb-4">
+                        <i class="bi bi-fire text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-gray-900">Fire Dept</h3>
+                    <p class="text-sm text-gray-500 mb-4">Fire & rescue</p>
+                    <a href="tel:101" class="mt-auto text-error font-bold text-sm flex items-center gap-2"><i class="bi bi-telephone"></i> Call 101</a>
+                </div>
+                <!-- Poison -->
+                <div class="bg-white border border-gray-200 rounded-2xl p-6 flex flex-col shadow-sm">
+                    <div class="w-12 h-12 bg-gray-100 text-gray-600 rounded-full flex items-center justify-center mb-4">
+                        <i class="bi bi-exclamation-octagon text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-xl text-gray-900">Poison Control</h3>
+                    <p class="text-sm text-gray-500 mb-4">Toxin exposure</p>
+                    <a href="tel:1800116117" class="mt-auto text-gray-700 font-bold text-sm flex items-center gap-2"><i class="bi bi-telephone"></i> Call 1800-116-117</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Section -->
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Nearby Services -->
+            <div class="w-full lg:w-1/2 space-y-4">
+                <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-2"><i class="bi bi-geo-alt text-primary"></i> Nearby Emergency Services</h2>
+                <div id="emergency-hospitals-container" class="space-y-4">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+
+            <!-- Dispatch Ambulance -->
+            <div class="w-full lg:w-1/2 space-y-4">
+                <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-2"><i class="bi bi-truck text-primary"></i> Dispatch Ambulance</h2>
+                
+                <div class="bg-white border border-gray-200 rounded-2xl shadow-xl overflow-hidden transform transition-all hover:shadow-red-100 relative">
+                    <!-- Modern Visual Background Pulse -->
+                    <div class="absolute -right-20 -top-20 w-64 h-64 bg-red-400 rounded-full blur-[80px] opacity-10 animate-pulse pointer-events-none"></div>
+
+                    <!-- Eye Catchy Image Header -->
+                    <div class="relative w-full h-48 bg-gradient-to-br from-red-50 via-white to-red-50 flex items-center justify-center overflow-hidden border-b border-gray-100">
+                        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-30 mix-blend-overlay"></div>
+                        <img src="images/ambulance_3d.png" class="absolute z-10 w-full h-full object-contain drop-shadow-2xl hover:scale-105 transition-transform duration-700" style="top: 10px; transform: scale(1.1);" alt="3D Ambulance">
+                        
+                        <!-- Pulse Effects behind image -->
+                        <div class="absolute right-1/4 top-1/2 w-24 h-24 bg-error rounded-full blur-[50px] opacity-40 animate-pulse"></div>
+                    </div>
+                    
+                    <div class="p-6 relative z-10">
+                        <p class="text-sm font-bold text-gray-900 mb-3">Select Unit Type</p>
+                    <div class="grid grid-cols-2 gap-4 mb-6 relative z-10">
+                        <button class="border-2 border-primary bg-primary/5 rounded-xl p-4 text-center transition-all hover:shadow-md">
+                            <i class="bi bi-truck text-2xl text-primary mb-2 drop-shadow-sm"></i>
+                            <p class="font-bold text-gray-900 text-sm">Basic Life Support</p>
+                            <p class="text-xs font-semibold text-gray-500">ETA: ~8 mins</p>
+                        </button>
+                        <button class="border border-gray-200 rounded-xl p-4 text-center hover:border-error hover:bg-red-50 transition-all hover:shadow-md">
+                            <i class="bi bi-heart-pulse text-2xl text-error mb-2 drop-shadow-sm"></i>
+                            <p class="font-bold text-gray-900 text-sm">Advanced Cardiac</p>
+                            <p class="text-xs font-semibold text-error">ETA: ~6 mins</p>
+                        </button>
+                    </div>
+
+                    <p class="text-sm font-bold text-gray-900 mb-2 relative z-10">Live Pickup Location</p>
+                    
+                    <!-- Modern Visual Mini Map -->
+                    <div id="mini-map" class="w-full h-36 bg-gray-100 rounded-xl mb-3 border border-gray-200 overflow-hidden relative z-10 shadow-inner">
+                        <div class="absolute inset-0 flex flex-col items-center justify-center bg-gray-50/80 z-[1000] backdrop-blur-sm">
+                             <div class="spinner-border text-primary inline-block w-6 h-6 border-2 border-t-transparent rounded-full animate-spin mb-2"></div>
+                             <p class="text-xs font-semibold text-gray-500 tracking-wide">DETECTING GPS...</p>
+                        </div>
+                    </div>
+
+                    <div class="relative mb-6 z-10">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-primary">
+                            <i class="bi bi-geo-alt-fill"></i>
+                        </div>
+                        <input type="text" id="pickup-location-input" class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm font-semibold text-gray-700 shadow-sm transition-all" value="Locating..." readonly>
+                    </div>
+
+                    <button class="w-full relative overflow-hidden bg-error hover:bg-red-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg hover:shadow-red-500/30 text-lg group">
+                        <span class="relative z-10 flex items-center justify-center gap-2">
+                            <i class="bi bi-truck-front-fill"></i> Request Ambulance Now
+                        </span>
+                    </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- First Aid Guides -->
+        <div class="pt-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-2"><i class="bi bi-journal-medical text-primary"></i> First Aid Quick Guides</h2>
+                <a href="#" class="text-primary font-bold text-sm hover:underline">View All Guides</a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- CPR -->
+                <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-blue-50 text-primary rounded-full flex items-center justify-center">
+                            <i class="bi bi-heart"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-gray-900">CPR Instructions</h3>
+                    </div>
+                    <ol class="list-decimal list-inside text-sm text-gray-600 space-y-2 mb-6">
+                        <li>Check responsiveness.</li>
+                        <li>Call 108 immediately.</li>
+                        <li>Push hard and fast in center of chest (100-120/min).</li>
+                    </ol>
+                    <a href="#" class="text-primary font-bold text-xs hover:underline flex items-center gap-1">Read full guide <i class="bi bi-arrow-right"></i></a>
+                </div>
+
+                <!-- Choking -->
+                <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center">
+                            <i class="bi bi-person-x"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-gray-900">Choking (Heimlich)</h3>
+                    </div>
+                    <ol class="list-decimal list-inside text-sm text-gray-600 space-y-2 mb-6">
+                        <li>Stand behind the person.</li>
+                        <li>Make a fist just above navel.</li>
+                        <li>Perform quick upward thrusts until clear.</li>
+                    </ol>
+                    <a href="#" class="text-primary font-bold text-xs hover:underline flex items-center gap-1">Read full guide <i class="bi bi-arrow-right"></i></a>
+                </div>
+
+                <!-- Bleeding -->
+                <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-red-50 text-error rounded-full flex items-center justify-center">
+                            <i class="bi bi-droplet"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-gray-900">Severe Bleeding</h3>
+                    </div>
+                    <ol class="list-decimal list-inside text-sm text-gray-600 space-y-2 mb-6">
+                        <li>Apply direct, firm pressure with clean cloth.</li>
+                        <li>Do not remove cloth if soaked; add more.</li>
+                        <li>Keep pressure until help arrives.</li>
+                    </ol>
+                    <a href="#" class="text-error font-bold text-xs hover:underline flex items-center gap-1">Read full guide <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-100 border-t border-gray-200 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex justify-between items-center text-sm text-gray-500">
+                <div>
+                    <a href="index.html" class="flex items-center gap-2 text-primary mb-2">
+                        <i class="bi bi-briefcase-medical text-lg"></i>
+                        <span class="font-bold text-lg tracking-tight">HealNet</span>
+                    </a>
+                    <p>© 2026 HealNet Health Systems. All rights reserved.</p>
+                </div>
+                <div class="flex gap-6">
+                    <a href="#" class="hover:text-primary">Privacy Policy</a>
+                    <a href="#" class="hover:text-primary">Terms of Service</a>
+                    <a href="#" class="hover:text-primary">Hospital Partners</a>
+                    <a href="#" class="hover:text-primary">Support Center</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <script src="js/firebase-config.js?v=5"></script>
+    <script src="js/auth.js?v=5"></script>
+    <script src="js/data.js?v=5"></script>
+    <script src="js/main.js?v=5"></script>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav">
+        <a href="index.html" class="nav-item">
+            <i class="bi bi-house-door"></i>
+            <span>Home</span>
+        </a>
+        <a href="tracking.html" class="nav-item">
+            <i class="bi bi-geo-alt"></i>
+            <span>Hospitals</span>
+        </a>
+        <a href="doctors.html" class="nav-item">
+            <i class="bi bi-person-vcard"></i>
+            <span>Doctors</span>
+        </a>
+        <a href="dashboard.html" class="nav-item">
+            <i class="bi bi-speedometer2"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="emergency.html" class="nav-item active emergency-nav">
+            <i class="bi bi-heart-pulse-fill"></i>
+            <span>Emergency</span>
+        </a>
+    </nav>
+
+</body>
+
+</html>

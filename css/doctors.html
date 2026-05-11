@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Doctors - HealNet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/app.css">
+    <script src="js/tailwind-config.js"></script>
+    <script>
+        tailwind.config = window.tailwind.config;
+    </script>
+</head>
+<body class="bg-surface min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <!-- Left side -->
+                <div class="flex items-center gap-8">
+                    <a href="index.html" class="flex items-center gap-3 group">
+                        <div class="relative flex items-center justify-center">
+                            <i class="bi bi-heart-pulse-fill text-2xl logo-heart"></i>
+                            <div class="absolute inset-0 bg-red-400 rounded-full blur-lg opacity-20"></div>
+                        </div>
+                        <span class="font-black text-2xl logo-text">HealNet</span>
+                    </a>
+                    
+                    <div class="hidden md:flex space-x-8 h-full">
+                        <a href="dashboard.html" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-600 hover:text-gray-900">
+                            Dashboard
+                        </a>
+                        <a href="tracking.html" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-600 hover:text-gray-900">
+                            Hospitals
+                        </a>
+                        <a href="doctors.html" class="inline-flex items-center px-1 pt-1 border-b-2 border-primary text-sm font-semibold text-gray-900">
+                            Doctors
+                        </a>
+                        <a href="emergency.html" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-600 hover:text-gray-900">
+                            Emergency
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right side -->
+                <div class="flex items-center gap-4">
+                    <button class="text-gray-500 hover:text-gray-700 hidden md:block">
+                        <i class="bi bi-bell text-lg"></i>
+                    </button>
+                    <div id="auth-links" class="hidden md:block">
+                        <button class="text-gray-500 hover:text-gray-700" onclick="logout(event)">
+                            <i class="bi bi-person-circle text-xl"></i>
+                        </button>
+                    </div>
+
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-toggle" class="md:hidden text-gray-600 hover:text-primary transition-colors">
+                        <i class="bi bi-list text-3xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu" class="fixed inset-0 z-[100] bg-gray-900/50 backdrop-blur-sm hidden transition-all duration-300">
+            <div class="fixed inset-y-0 right-0 w-full max-w-xs bg-white shadow-xl flex flex-col p-6 translate-x-full transition-transform duration-300" id="mobile-menu-content">
+                <div class="flex items-center justify-between mb-8">
+                    <div class="flex items-center gap-2">
+                        <i class="bi bi-heart-pulse-fill text-primary text-xl"></i>
+                        <span class="font-bold text-xl">HealNet</span>
+                    </div>
+                    <button id="mobile-menu-close" class="text-gray-500 hover:text-error transition-colors">
+                        <i class="bi bi-x-lg text-2xl"></i>
+                    </button>
+                </div>
+
+                <div class="flex flex-col gap-2 mb-8">
+                    <a href="dashboard.html" class="flex items-center gap-4 p-4 rounded-xl text-gray-600 hover:bg-gray-50 font-semibold">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <a href="tracking.html" class="flex items-center gap-4 p-4 rounded-xl text-gray-600 hover:bg-gray-50 font-semibold">
+                        <i class="bi bi-geo-alt"></i> Hospitals
+                    </a>
+                    <a href="doctors.html" class="flex items-center gap-4 p-4 rounded-xl bg-blue-50 text-primary font-bold">
+                        <i class="bi bi-person-vcard"></i> Doctors
+                    </a>
+                    <a href="emergency.html" class="flex items-center gap-4 p-4 rounded-xl text-gray-600 hover:bg-gray-50 font-semibold">
+                        <i class="bi bi-heart-pulse"></i> Emergency
+                    </a>
+                </div>
+
+                <div class="mt-auto border-t border-gray-100 pt-6" id="mobile-auth-links">
+                    <button onclick="logout(event)" class="flex items-center justify-center gap-2 w-full py-4 font-bold text-error bg-red-50 rounded-xl">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header / Search Area -->
+    <div class="bg-white border-b border-gray-200 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-6">Find a Specialist</h1>
+            
+            <div class="flex flex-col md:flex-row items-center gap-4 bg-white border border-gray-200 p-2 rounded-xl shadow-sm mb-4">
+                <div class="flex-grow relative w-full md:w-auto">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <input type="text" id="searchDepartment" autocomplete="off" placeholder="Search by Department..." class="w-full pl-10 pr-4 py-3 bg-transparent focus:outline-none text-sm">
+                    <div id="dept-suggestions" class="absolute left-0 right-0 top-full mt-2 bg-white border border-gray-200 rounded-xl shadow-xl z-[100] hidden max-h-60 overflow-y-auto"></div>
+                </div>
+                <div class="text-gray-400 font-bold text-sm px-2">OR</div>
+                <div class="flex-grow relative w-full md:w-auto">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
+                        <i class="bi bi-stethoscope"></i>
+                    </div>
+                    <input type="text" id="searchDoctor" autocomplete="off" placeholder="Search by Symptoms (e.g. Fever, Chest Pain)..." class="w-full pl-10 pr-4 py-3 bg-transparent focus:outline-none text-sm border-l border-gray-200">
+                    <div id="symptom-suggestions" class="absolute left-0 right-0 top-full mt-2 bg-white border border-gray-200 rounded-xl shadow-xl z-[100] hidden max-h-60 overflow-y-auto"></div>
+                </div>
+                <button id="btn-search-doctors" class="bg-primary hover:bg-primary-hover text-white font-semibold py-3 px-8 rounded-lg transition-colors flex-shrink-0 w-full md:w-auto">
+                    <i class="bi bi-sliders mr-2"></i> Search
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-sm">
+                <span class="text-gray-500 font-medium mr-2">Suggested:</span>
+                <span class="bg-gray-100 text-gray-700 px-3 py-1.5 rounded-full font-medium cursor-pointer hover:bg-gray-200 transition-colors">Chest Pain <i class="bi bi-arrow-right mx-1"></i> Cardiology</span>
+                <span class="bg-gray-100 text-gray-700 px-3 py-1.5 rounded-full font-medium cursor-pointer hover:bg-gray-200 transition-colors">Headache</span>
+                <span class="bg-gray-100 text-gray-700 px-3 py-1.5 rounded-full font-medium cursor-pointer hover:bg-gray-200 transition-colors">Skin Rash</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex flex-col lg:flex-row gap-8">
+        
+        <!-- Sidebar Filters -->
+        <aside class="w-full lg:w-64 flex-shrink-0">
+            <div class="bg-white border border-gray-200 rounded-2xl p-6 sticky top-24">
+                <div class="flex items-center gap-2 mb-6">
+                    <i class="bi bi-funnel text-xl text-gray-700"></i>
+                    <h2 class="text-lg font-bold text-gray-900">Filters</h2>
+                </div>
+
+                <!-- Department -->
+                <div class="mb-6">
+                    <h3 class="font-bold text-gray-900 text-sm mb-3">Department</h3>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                            <input type="checkbox" name="dept-filter" value="Cardiology" class="rounded border-gray-300 text-primary focus:ring-primary"> Cardiology
+                        </label>
+                        <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                            <input type="checkbox" name="dept-filter" value="Neurology" class="rounded border-gray-300 text-primary focus:ring-primary"> Neurology
+                        </label>
+                        <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                            <input type="checkbox" name="dept-filter" value="Pediatrics" class="rounded border-gray-300 text-primary focus:ring-primary"> Pediatrics
+                        </label>
+                        <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                            <input type="checkbox" name="dept-filter" value="Orthopedics" class="rounded border-gray-300 text-primary focus:ring-primary"> Orthopedics
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Experience -->
+                <div class="mb-6">
+                    <h3 class="font-bold text-gray-900 text-sm mb-3">Experience (Years)</h3>
+                    <input type="range" class="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary mb-2" min="0" max="40" value="15">
+                    <div class="flex justify-between text-xs text-gray-500">
+                        <span>0</span>
+                        <span>40+</span>
+                    </div>
+                </div>
+
+                <!-- Availability -->
+                <div class="mb-6">
+                    <h3 class="font-bold text-gray-900 text-sm mb-3">Availability</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs px-3 py-1.5 rounded-full transition-colors border border-gray-200">Available Today</button>
+                        <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs px-3 py-1.5 rounded-full transition-colors border border-gray-200">Next 3 Days</button>
+                    </div>
+                </div>
+
+                <!-- Patient Rating -->
+                <div>
+                    <h3 class="font-bold text-gray-900 text-sm mb-3">Patient Rating</h3>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                            <input type="radio" name="rating" class="border-gray-300 text-primary focus:ring-primary"> 4.5 & up <i class="bi bi-star-fill text-warning text-xs"></i>
+                        </label>
+                        <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                            <input type="radio" name="rating" class="border-gray-300 text-primary focus:ring-primary"> 4.0 & up <i class="bi bi-star-fill text-warning text-xs"></i>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Doctor Grid -->
+        <div class="flex-grow">
+            <div class="flex justify-between items-center mb-6">
+                <p class="text-gray-600 text-sm">Showing <span class="font-bold text-gray-900">12</span> specialists</p>
+                <div class="flex items-center gap-2 text-sm">
+                    <span class="text-gray-500">Sort by:</span>
+                    <select class="bg-white border border-gray-200 text-gray-700 rounded-lg px-3 py-1.5 focus:outline-none focus:border-primary">
+                        <option>Recommended</option>
+                        <option>Highest Rated</option>
+                        <option>Most Experienced</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="doctors-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- JS will populate this, but we need to update main.js -->
+            </div>
+        </div>
+
+    </main>
+    
+    <!-- Booking Modal -->
+    <div id="booking-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 modal-backdrop" onclick="closeBookingModal()"></div>
+        <div class="booking-modal relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100">
+            <!-- Modal Header -->
+            <div class="p-8 pb-4 border-b border-gray-50 flex justify-between items-start">
+                <div>
+                    <h3 class="text-2xl font-black text-gray-900 tracking-tight mb-1">Book Appointment</h3>
+                    <p class="text-gray-500 text-sm">Select your preferred date and time slot.</p>
+                </div>
+                <button onclick="closeBookingModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            
+            <!-- Modal Body -->
+            <div class="p-8 space-y-6">
+                <!-- Selected Doctor Info -->
+                <div id="selected-doctor-info" class="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                    <!-- JS injected -->
+                </div>
+
+                <!-- Date Picker -->
+                <div>
+                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Available Dates</label>
+                    <div class="flex gap-3" id="booking-dates">
+                        <!-- JS injected -->
+                    </div>
+                </div>
+
+                <!-- Time Slots -->
+                <div>
+                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Select Time Slot</label>
+                    <div class="grid grid-cols-3 gap-3" id="booking-slots">
+                        <!-- JS injected -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-8 pt-0">
+                <button onclick="confirmBooking()" id="confirm-booking-btn" class="w-full bg-primary hover:bg-primary-hover text-white font-bold py-4 rounded-2xl transition-all shadow-lg glow-primary flex items-center justify-center gap-2">
+                    Confirm Appointment <i class="bi bi-check-circle-fill"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Notification -->
+    <div id="success-notification" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-[110] success-notification pointer-events-none">
+        <div class="bg-gray-900 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-4 border border-white/10 glass-panel">
+            <div class="w-10 h-10 bg-success text-white rounded-full flex items-center justify-center text-xl">
+                <i class="bi bi-check2"></i>
+            </div>
+            <div>
+                <p class="font-bold text-sm">Appointment Booked Successfully!</p>
+                <p class="text-[10px] text-gray-400 font-medium">Check your dashboard for details.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-100 border-t border-gray-200 mt-auto">
+        <!-- Exact same footer as dashboard... -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="flex justify-between items-center text-sm text-gray-500">
+                <a href="index.html" class="flex items-center gap-2 text-primary">
+                    <i class="bi bi-briefcase-medical text-xl"></i>
+                    <span class="font-bold text-xl tracking-tight">HealNet</span>
+                </a>
+                <p>© 2026 HealNet Health Systems. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <script src="js/firebase-config.js?v=9"></script>
+    <script src="js/auth.js?v=9"></script>
+    <script src="js/data.js?v=9"></script>
+    <script src="js/main.js?v=9"></script>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav">
+        <a href="index.html" class="nav-item">
+            <i class="bi bi-house-door"></i>
+            <span>Home</span>
+        </a>
+        <a href="tracking.html" class="nav-item">
+            <i class="bi bi-geo-alt"></i>
+            <span>Hospitals</span>
+        </a>
+        <a href="doctors.html" class="nav-item active">
+            <i class="bi bi-person-vcard-fill"></i>
+            <span>Doctors</span>
+        </a>
+        <a href="dashboard.html" class="nav-item">
+            <i class="bi bi-speedometer2"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="emergency.html" class="nav-item emergency-nav">
+            <i class="bi bi-heart-pulse-fill"></i>
+            <span>Emergency</span>
+        </a>
+    </nav>
+
+</body>
+
+</html>

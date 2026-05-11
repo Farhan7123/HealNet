@@ -8,16 +8,35 @@ function getUserLocation() {
             tryIPFallback(resolve);
             return;
         }
+
+        // 1. Try High Accuracy (GPS) first with a generous timeout
+        const highAccuracyOptions = { timeout: 15000, enableHighAccuracy: true, maximumAge: 0 };
+        
         navigator.geolocation.getCurrentPosition(
             function(pos) { 
-                console.log("Location found:", pos.coords.latitude, pos.coords.longitude);
+                console.log("High accuracy location found:", pos.coords.latitude, pos.coords.longitude);
                 resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }); 
             },
             function(err) { 
-                console.warn("Geolocation error, trying IP fallback.", err);
-                tryIPFallback(resolve); 
+                console.warn(`High accuracy geolocation failed (${err.message}). Trying low accuracy...`);
+                
+                // 2. Fallback to Low Accuracy (Cell towers/Wi-Fi)
+                const lowAccuracyOptions = { timeout: 10000, enableHighAccuracy: false, maximumAge: 60000 };
+                
+                navigator.geolocation.getCurrentPosition(
+                    function(pos) {
+                        console.log("Low accuracy location found:", pos.coords.latitude, pos.coords.longitude);
+                        resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude });
+                    },
+                    function(err2) {
+                        console.warn(`Low accuracy geolocation also failed (${err2.message}). Trying IP fallback.`);
+                        // 3. Absolute fallback to IP
+                        tryIPFallback(resolve);
+                    },
+                    lowAccuracyOptions
+                );
             },
-            { timeout: 8000, enableHighAccuracy: true }
+            highAccuracyOptions
         );
     });
 }
@@ -40,14 +59,27 @@ async function tryIPFallback(resolve) {
 }
 
 async function fetchNearbyHospitalsOSM(lat, lon, radius) {
-    if (!radius) radius = 15000;
-    var query = `[out:json];(node["amenity"="hospital"](around:${radius},${lat},${lon});way["amenity"="hospital"](around:${radius},${lat},${lon});node["amenity"="clinic"](around:${radius},${lat},${lon}););out center;`;
-    var url = 'https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query);
+    if (!radius) radius = 15000; // Default 15km
+
+    async function executeQuery(searchRadius) {
+        var query = `[out:json];(node["amenity"="hospital"](around:${searchRadius},${lat},${lon});way["amenity"="hospital"](around:${searchRadius},${lat},${lon});node["amenity"="clinic"](around:${searchRadius},${lat},${lon}););out center;`;
+        var url = 'https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query);
+        var response = await fetch(url);
+        if (!response.ok) throw new Error("Overpass API error");
+        var data = await response.json();
+        return data.elements || [];
+    }
     
     try {
-        var response = await fetch(url);
-        var data = await response.json();
-        return mapOSMElementsToHealNet(data.elements || [], lat, lon);
+        let elements = await executeQuery(radius);
+        
+        // If no hospitals found, expand search radius automatically (up to 30km)
+        if (elements.length === 0) {
+            console.log(`No hospitals found within ${radius/1000}km. Expanding search...`);
+            elements = await executeQuery(radius * 2);
+        }
+        
+        return mapOSMElementsToHealNet(elements, lat, lon);
     } catch (error) {
         console.error("OSM Fetch Error:", error);
         return [];

@@ -156,22 +156,76 @@ function initAuth() {
 
 function initNavigation() {
     const authLinks = document.getElementById('auth-links');
+    const mobileAuthLinks = document.getElementById('mobile-auth-links');
     const userJson = localStorage.getItem('healnet_user');
-    if (userJson && authLinks) {
+    
+    if (userJson) {
         const user = JSON.parse(userJson);
         const dashboardLink = user.role === 'admin' ? 'admin-dashboard.html' : 'dashboard.html';
-        authLinks.innerHTML = `
-            <div class="relative group">
-                <button class="flex items-center gap-2 text-primary border border-primary px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors text-sm font-semibold">
-                    <i class="bi bi-person-circle"></i> ${user.name || 'User'}
-                </button>
-                <div class="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-xl shadow-lg py-2 hidden group-hover:block z-[100]">
-                    <a href="${dashboardLink}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"><i class="bi bi-speedometer2 mr-2"></i> Dashboard</a>
-                    <hr class="my-1 border-gray-100">
-                    <a href="#" onclick="logout(event)" class="block px-4 py-2 text-sm text-error hover:bg-red-50"><i class="bi bi-box-arrow-right mr-2"></i> Logout</a>
+        
+        // Update Desktop Auth
+        if (authLinks) {
+            authLinks.innerHTML = `
+                <div class="relative group">
+                    <button class="flex items-center gap-2 text-primary border border-primary px-4 py-2 rounded-full hover:bg-primary hover:text-white transition-colors text-sm font-semibold">
+                        <i class="bi bi-person-circle"></i> ${user.name || 'User'}
+                    </button>
+                    <div class="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-xl shadow-lg py-2 hidden group-hover:block z-[100]">
+                        <a href="${dashboardLink}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"><i class="bi bi-speedometer2 mr-2"></i> Dashboard</a>
+                        <hr class="my-1 border-gray-100">
+                        <a href="#" onclick="logout(event)" class="block px-4 py-2 text-sm text-error hover:bg-red-50"><i class="bi bi-box-arrow-right mr-2"></i> Logout</a>
+                    </div>
                 </div>
-            </div>
-        `;
+            `;
+        }
+
+        // Update Mobile Auth
+        if (mobileAuthLinks) {
+            mobileAuthLinks.innerHTML = `
+                <div class="flex flex-col gap-2">
+                    <div class="flex items-center gap-4 p-4 mb-2 bg-gray-50 rounded-xl">
+                        <i class="bi bi-person-circle text-primary text-2xl"></i>
+                        <div>
+                            <p class="text-sm font-bold text-gray-900">${user.name || 'User'}</p>
+                            <p class="text-[10px] text-gray-500 uppercase font-bold">${user.role || 'Patient'}</p>
+                        </div>
+                    </div>
+                    <a href="${dashboardLink}" class="w-full py-4 text-center font-bold text-primary bg-blue-50 rounded-xl flex items-center justify-center gap-2 mb-1">
+                        <i class="bi bi-speedometer2"></i> Go to Dashboard
+                    </a>
+                    <button onclick="logout(event)" class="w-full py-4 text-center font-bold text-error bg-red-50 rounded-xl flex items-center justify-center gap-2">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </button>
+                </div>
+            `;
+        }
+    }
+
+    // Mobile Menu Toggle Logic
+    const menuToggle = document.getElementById('mobile-menu-toggle');
+    const menuClose = document.getElementById('mobile-menu-close');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const menuContent = document.getElementById('mobile-menu-content');
+
+    if (menuToggle && mobileMenu && menuContent) {
+        menuToggle.onclick = () => {
+            mobileMenu.classList.remove('hidden');
+            setTimeout(() => {
+                menuContent.classList.remove('translate-x-full');
+            }, 10);
+        };
+
+        const closeMenu = () => {
+            menuContent.classList.add('translate-x-full');
+            setTimeout(() => {
+                mobileMenu.classList.add('hidden');
+            }, 300);
+        };
+
+        if (menuClose) menuClose.onclick = closeMenu;
+        mobileMenu.onclick = (e) => {
+            if (e.target === mobileMenu) closeMenu();
+        };
     }
 }
 

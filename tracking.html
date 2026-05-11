@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nearby Hospitals - HealNet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <link rel="stylesheet" href="css/app.css">
+    <script src="js/tailwind-config.js"></script>
+    <script>
+        tailwind.config = window.tailwind.config;
+    </script>
+</head>
+<body class="bg-surface h-screen overflow-hidden flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-gray-200 z-50 flex-shrink-0">
+        <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <!-- Left side -->
+                <div class="flex items-center gap-8">
+                    <a href="index.html" class="flex items-center gap-3 group">
+                        <div class="relative flex items-center justify-center">
+                            <i class="bi bi-heart-pulse-fill text-2xl logo-heart"></i>
+                            <div class="absolute inset-0 bg-red-400 rounded-full blur-lg opacity-20"></div>
+                        </div>
+                        <span class="font-black text-2xl logo-text">HealNet</span>
+                    </a>
+                    
+                    <div class="hidden md:flex space-x-8 h-full">
+                        <a href="dashboard.html" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-600 hover:text-gray-900">
+                            Dashboard
+                        </a>
+                        <a href="tracking.html" class="inline-flex items-center px-1 pt-1 border-b-2 border-primary text-sm font-semibold text-gray-900">
+                            Hospitals
+                        </a>
+                        <a href="doctors.html" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-600 hover:text-gray-900">
+                            Doctors
+                        </a>
+                        <a href="emergency.html" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-600 hover:text-gray-900">
+                            Emergency
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right side -->
+                <div class="flex items-center gap-4">
+                    <div class="relative hidden sm:block">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                            <i class="bi bi-search text-sm"></i>
+                        </div>
+                        <input type="text" class="w-48 pl-9 pr-4 py-1.5 bg-gray-100 border-none rounded-full focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm" placeholder="Search...">
+                    </div>
+                    <button class="text-gray-500 hover:text-gray-700">
+                        <i class="bi bi-bell text-lg"></i>
+                    </button>
+                    <div id="auth-links"><button class="text-gray-500 hover:text-gray-700" onclick="logout(event)">
+                        <i class="bi bi-person-circle text-xl"></i>
+                    </button></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content (Split Screen) -->
+    <main class="flex-grow flex overflow-hidden">
+        
+        <!-- Left Panel: Hospital List -->
+        <div class="w-full lg:w-[400px] flex-shrink-0 flex flex-col bg-surface border-r border-gray-200 z-10 relative">
+            <!-- Header & Search -->
+            <div class="p-6 pb-4 bg-surface flex-shrink-0">
+                <h1 class="text-2xl font-bold text-gray-900 mb-4">Nearby Hospitals</h1>
+                
+                <div class="relative mb-4">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <input type="text" id="searchHospital" class="w-full pl-10 pr-4 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm shadow-sm" placeholder="Search hospitals...">
+                </div>
+
+                <!-- Filter Pills -->
+                <div class="flex flex-wrap gap-2">
+                    <button class="bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold px-4 py-2 rounded-full transition-colors shadow-sm">Emergency</button>
+                    <button class="bg-primary border border-primary text-white text-xs font-semibold px-4 py-2 rounded-full transition-colors shadow-sm flex items-center gap-1"><i class="bi bi-check2"></i> ICU Available</button>
+                    <button class="bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold px-4 py-2 rounded-full transition-colors shadow-sm">Ambulance Ready</button>
+                </div>
+            </div>
+
+            <!-- Scrollable List -->
+            <div id="hospitals-list" class="flex-grow overflow-y-auto px-6 pb-6 space-y-4 no-scrollbar">
+                <!-- JS will inject cards here -->
+                <div class="text-center py-10">
+                    <div class="spinner-border text-primary inline-block w-8 h-8 border-4 rounded-full" role="status"></div>
+                    <p class="text-gray-500 mt-2 text-sm" id="loading-text">Locating nearby hospitals...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Map -->
+        <div class="flex-grow relative bg-gray-100 z-0">
+            <div id="map" class="absolute inset-0 w-full h-full"></div>
+            
+            <!-- Custom Map Controls (optional overlay) -->
+            <div class="absolute bottom-6 right-6 flex flex-col gap-2 z-[400]">
+                <button onclick="map.zoomIn()" class="w-10 h-10 bg-white rounded-lg shadow-md flex items-center justify-center text-gray-700 hover:text-primary transition-colors border border-gray-200">
+                    <i class="bi bi-plus-lg"></i>
+                </button>
+                <button onclick="map.zoomOut()" class="w-10 h-10 bg-white rounded-lg shadow-md flex items-center justify-center text-gray-700 hover:text-primary transition-colors border border-gray-200">
+                    <i class="bi bi-dash-lg"></i>
+                </button>
+                <button onclick="navigator.geolocation.getCurrentPosition(p => map.setView([p.coords.latitude, p.coords.longitude], 13))" class="w-10 h-10 bg-primary text-white rounded-lg shadow-md flex items-center justify-center hover:bg-primary-hover transition-colors border border-primary mt-2">
+                    <i class="bi bi-crosshair"></i>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <script src="js/firebase-config.js?v=5"></script>
+    <script src="js/auth.js?v=5"></script>
+    <script src="js/data.js?v=5"></script>
+    <script src="js/main.js?v=5"></script>
+
+</body>
+</html>

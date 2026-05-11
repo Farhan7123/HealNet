@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - HealNet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/app.css">
+    <script src="js/tailwind-config.js"></script>
+    <script>
+        tailwind.config = window.tailwind.config;
+    </script>
+</head>
+<body class="bg-surface h-screen overflow-hidden flex">
+
+    <!-- Left Visual Panel -->
+    <div class="hidden lg:flex w-1/2 relative bg-gray-900 flex-col justify-end p-16">
+        <!-- Background Image -->
+        <img src="images/calm-storm-bg.png" alt="Digital Storm Background" class="absolute inset-0 w-full h-full object-cover opacity-80 mix-blend-overlay">
+        
+        <!-- Gradient Overlay for readability -->
+        <div class="absolute inset-0 bg-gradient-to-br from-gray-900/80 via-primary/20 to-gray-900/90"></div>
+
+        <!-- Logo -->
+        <div class="absolute top-8 left-12 flex items-center gap-3 group cursor-pointer z-10" onclick="window.location.href='index.html'">
+            <div class="relative flex items-center justify-center">
+                <i class="bi bi-heart-pulse-fill text-2xl logo-heart text-white"></i>
+                <div class="absolute inset-0 bg-red-400 rounded-full blur-lg opacity-40"></div>
+            </div>
+            <span class="font-black text-2xl logo-text text-white tracking-tight">HealNet</span>
+        </div>
+
+        <!-- Text Content -->
+        <div class="relative z-10 max-w-lg mb-12 p-10 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
+            <h1 class="text-6xl font-black text-white mb-4 tracking-tight leading-tight">
+                Calm in the <br>
+                <span class="text-blue-400 drop-shadow-[0_0_15px_rgba(96,165,250,0.5)]">Storm.</span>
+            </h1>
+            <p class="text-gray-300 text-lg leading-relaxed mt-6 font-medium">
+                Advanced systemic control for high-stakes healthcare environments. Access patient data, monitor bed capacity, and manage staff directories with clinical precision.
+            </p>
+        </div>
+    </div>
+
+    <!-- Right Form Panel -->
+    <div class="w-full lg:w-1/2 flex items-center justify-center p-8 bg-surface">
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-sm border border-gray-100 p-10">
+            
+            <!-- Tabs -->
+            <div class="flex border-b border-gray-200 mb-8">
+                <a href="login.html" class="w-1/2 text-center py-4 font-semibold text-primary border-b-2 border-primary text-sm tracking-wide">Sign In</a>
+                <a href="signup.html" class="w-1/2 text-center py-4 font-semibold text-gray-500 hover:text-gray-700 text-sm tracking-wide">Create Account</a>
+            </div>
+
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-900 mb-2 tracking-tight">Welcome back</h2>
+                <p class="text-gray-500 text-sm">Enter your credentials to access the system.</p>
+            </div>
+
+            <form id="loginForm" class="space-y-6">
+                <!-- Username -->
+                <div>
+                    <label for="email" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">Username / Network ID</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                            <i class="bi bi-building"></i>
+                        </div>
+                        <input type="email" id="email" class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm transition-all" placeholder="admin@healnet.org" required>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div>
+                    <label for="password" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">Secure Password</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                            <i class="bi bi-lock"></i>
+                        </div>
+                        <input type="password" id="password" class="w-full pl-10 pr-10 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm transition-all" placeholder="••••••••" required>
+                        <button type="button" onclick="togglePasswordVisibility('password', this.querySelector('i'))" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+                            <i class="bi bi-eye-slash"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember me / Forgot Password -->
+                <div class="flex items-center justify-between text-sm">
+                    <label class="flex items-center gap-2 cursor-pointer text-gray-600">
+                        <input type="checkbox" class="rounded border-gray-300 text-primary focus:ring-primary">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="forgot-password.html" class="font-semibold text-primary hover:text-primary-hover">Forgot Password?</a>
+                </div>
+
+                <div id="login-error" class="hidden bg-red-50 text-red-600 text-sm p-3 rounded-lg border border-red-100"></div>
+
+                <!-- Submit -->
+                <button type="submit" id="btn-login" class="w-full bg-primary hover:bg-primary-hover text-white font-semibold py-3.5 rounded-lg flex justify-center items-center gap-2 transition-colors shadow-sm">
+                    Authenticate <i class="bi bi-arrow-right"></i>
+                </button>
+            </form>
+
+            <!-- Footer Link -->
+            <div class="mt-8 text-center text-xs text-gray-500">
+                Need assistance? <a href="#" class="text-primary font-semibold hover:underline">Contact IT Support</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - HealNet</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        body { background-color: var(--bg-color); }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="admin-sidebar">
+    <div class="mb-5 px-3">
+        <a href="index.html" class="text-decoration-none">
+            <h3 class="fw-bold text-white mb-0"><i class="bi bi-heart-pulse-fill text-primary"></i> HealNet <span class="fs-6 text-muted ms-1">Admin</span></h3>
+        </a>
+    </div>
+    
+    <div class="nav flex-column">
+        <a href="#" class="admin-nav-link active"><i class="bi bi-speedometer2"></i> Dashboard Overview</a>
+        <a href="#" class="admin-nav-link"><i class="bi bi-building"></i> Manage Hospitals</a>
+        <a href="#" class="admin-nav-link"><i class="bi bi-people"></i> Manage Doctors</a>
+        <a href="#" class="admin-nav-link"><i class="bi bi-hospital"></i> Bed Availability</a>
+        <a href="#" class="admin-nav-link"><i class="bi bi-clipboard2-pulse"></i> Manage Facilities</a>
+        <a href="#" class="admin-nav-link"><i class="bi bi-bar-chart"></i> Analytics & Reports</a>
+        <div class="mt-5">
+            <a href="#" onclick="logout(event)" class="admin-nav-link text-danger"><i class="bi bi-box-arrow-left"></i> Logout</a>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="admin-main">
+    <div class="d-flex justify-content-between align-items-center mb-5 fade-up">
+        <div>
+            <h2 class="fw-bold mb-1">Dashboard Overview</h2>
+            <p class="text-muted mb-0">Welcome back, Admin. Here's what's happening today.</p>
+        </div>
+        <div class="d-flex gap-3 align-items-center">
+            <div class="position-relative">
+                <i class="bi bi-bell fs-5 text-secondary"></i>
+                <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+            </div>
+            <img src="https://ui-avatars.com/api/?name=Admin+User&background=2563eb&color=fff" class="rounded-circle" width="40" alt="Admin">
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-xl-3 fade-up delay-100">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="text-muted fw-bold mb-0">Total Hospitals</h6>
+                        <div class="p-2 bg-primary-subtle text-primary rounded"><i class="bi bi-building"></i></div>
+                    </div>
+                    <h3 class="fw-bold mb-0" id="stat-hospitals">--</h3>
+                    <p class="text-success small mt-2 mb-0"><i class="bi bi-arrow-up-short"></i> Active Network</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3 fade-up delay-200">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="text-muted fw-bold mb-0">Total Doctors</h6>
+                        <div class="p-2 bg-info-subtle text-info rounded"><i class="bi bi-people"></i></div>
+                    </div>
+                    <h3 class="fw-bold mb-0" id="stat-doctors">--</h3>
+                    <p class="text-success small mt-2 mb-0"><i class="bi bi-arrow-up-short"></i> Specialists</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3 fade-up delay-300">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="text-muted fw-bold mb-0">Available Beds</h6>
+                        <div class="p-2 bg-success-subtle text-success rounded"><i class="bi bi-hospital"></i></div>
+                    </div>
+                    <h3 class="fw-bold mb-0" id="stat-beds">--</h3>
+                    <p class="text-muted small mt-2 mb-0">Across all hospitals</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3 fade-up delay-400">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="text-muted fw-bold mb-0">Emergency Calls</h6>
+                        <div class="p-2 bg-danger-subtle text-danger rounded"><i class="bi bi-telephone"></i></div>
+                    </div>
+                    <h3 class="fw-bold mb-0">12</h3>
+                    <p class="text-danger small mt-2 mb-0"><i class="bi bi-exclamation-circle"></i> Needs attention</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Management Tables -->
+    <div class="row g-4 fade-up delay-200">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white p-4 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">Recent Hospital Updates</h5>
+                    <button class="btn btn-sm btn-primary rounded-pill"><i class="bi bi-plus"></i> Add Hospital</button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Hospital Name</th>
+                                    <th>Status</th>
+                                    <th>Total Beds</th>
+                                    <th>Available Beds</th>
+                                    <th>Last Updated</th>
+                                    <th class="pe-4 text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="ps-4 fw-medium">City General Hospital</td>
+                                    <td><span class="badge bg-success">Active</span></td>
+                                    <td>500</td>
+                                    <td><span class="text-danger fw-bold">120</span></td>
+                                    <td class="text-muted small">2 mins ago</td>
+                                    <td class="pe-4 text-end">
+                                        <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="ps-4 fw-medium">Sunrise Private Care</td>
+                                    <td><span class="badge bg-success">Active</span></td>
+                                    <td>300</td>
+                                    <td><span class="text-warning fw-bold">45</span></td>
+                                    <td class="text-muted small">1 hour ago</td>
+                                    <td class="pe-4 text-end">
+                                        <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="ps-4 fw-medium">Metro Central Clinic</td>
+                                    <td><span class="badge bg-secondary">Maintenance</span></td>
+                                    <td>50</td>
+                                    <td><span class="text-success fw-bold">10</span></td>
+                                    <td class="text-muted small">3 hours ago</td>
+                                    <td class="pe-4 text-end">
+                                        <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+    // simple auth check for admin demo
+    document.addEventListener('DOMContentLoaded', () => {
+        const userJson = localStorage.getItem('healnet_user');
+        if(!userJson) {
+            // Uncomment to enforce login in real app
+            // window.location.href = 'login.html';
+        }
+    });
+</script>
+</body>
+</html>
